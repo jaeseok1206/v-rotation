@@ -1,8 +1,13 @@
 """KOVO 남자부 등록 선수 명단 + 팀별 최근 경기 1세트 선발 라인업을 받아 data/players.json 으로 저장.
-사용법: python3 scripts/fetch_players.py
+사용법: python3 scripts/fetch_players.py [--until YYYY-MM-DD]
+  --until: 이 날짜(포함)까지 끝난 경기만 최근 라인업 후보로 사용 (기본: 제한 없음)
 """
-import json, pathlib, urllib.request
+import argparse, json, pathlib, urllib.request
 from datetime import datetime, timezone
+
+ap = argparse.ArgumentParser()
+ap.add_argument('--until', help='최근 라인업 기준 날짜 (YYYY-MM-DD, 포함)')
+UNTIL = ap.parse_args().until
 
 API = 'https://user-api.kovo.co.kr'
 TEAMS = [
@@ -36,6 +41,8 @@ def recent_lineup(code, players):
     """팀의 가장 최근 종료 경기 1세트 선발 라인업 (1~6번 자리 순서 + 리베로)."""
     games = get(f'/mains/games/schedules/ended?gender=MALE&tcode={code}') or []
     for g in games:  # 최신순
+        if UNTIL and str(g['gameDate'])[:10] > UNTIL:
+            continue
         home = g['homeTeam']['value'] == code
         q = (f"/stat/real-time?season={g['season']['value']}&round={g['round']}&gnum={g['number']}"
              f"&gcode={g['match']}&hcode={g['homeTeam']['value']}&acode={g['awayTeam']['value']}&rset=1&page=0&size=1")

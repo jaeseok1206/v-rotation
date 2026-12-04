@@ -16,6 +16,7 @@ PC 브라우저: http://localhost:8000 (개발자도구 → 모바일 에뮬레�
 ## 선수 명단 갱신
 ```
 python3 scripts/fetch_players.py   # KOVO API → data/players.json (선수 명단 + 팀별 최근 경기 1세트 선발)
+python3 scripts/fetch_players.py --until 2026-12-03   # 이 날짜까지 끝난 경기 중 최근 경기 기준
 ```
 갱신 후 `sw.js`의 `CACHE` 버전을 올려 배포하면 폰에도 반영됩니다.
 
